@@ -31,4 +31,5 @@ dados_dashboard*.json
 operacoes_consolidadas*.csv
 pagamentos_recorrentes*.csv
 retiradas_para_pessoal*.csv
+financas_pessoal*.json
 *.personal.json

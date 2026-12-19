@@ -38,9 +38,12 @@ export function PersonalImport() {
       >
         <Upload className="mx-auto mb-2 text-[var(--color-accent)]" size={26} />
         <p className="text-sm">
-          <code>dados_dashboard.json</code>, <code>operacoes_consolidadas.csv</code> e <code>pagamentos_recorrentes.csv</code>
+          <code>financas_pessoal.json</code> (pacote do fecho do mês)
         </p>
-        <p className="mt-1 text-xs text-[var(--color-text-muted)]">Podes escolher vários de uma vez. Cada ficheiro substitui a versão anterior.</p>
+        <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+          Também aceita os ficheiros soltos: <code>dados_dashboard.json</code>, <code>operacoes_consolidadas.csv</code> e{" "}
+          <code>pagamentos_recorrentes.csv</code>. Cada importação substitui a versão anterior.
+        </p>
         <button
           type="button"
           disabled={busy}

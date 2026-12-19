@@ -83,7 +83,10 @@ Auth is stubbed: an `Authorization: Bearer <token>` header is added if
 ## Personal area & static mode (PWA)
 
 The **Pessoal** area (`/pessoal`) shows the personal-finance pipeline
-(Revolut + Brazil + company card) from files **imported in the browser**:
+(Revolut + Brazil + company card) from files **imported in the browser**.
+The monthly close produces one bundle, `financas_pessoal.json`
+(`{ versao, gerado_em, meses, operacoes, recorrentes }`); the loose files are
+also accepted:
 
 - `dados_dashboard.json` — monthly totals per category (source of truth)
 - `operacoes_consolidadas.csv` — operation-level ledger (optional)

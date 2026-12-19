@@ -43,8 +43,13 @@ export function PersonalDataProvider({ children }: { children: ReactNode }) {
           next.recorrentes = part.recorrentes;
           log.push(`${f.name}: ${part.recorrentes.length} pagamentos recorrentes`);
         } else {
-          Object.assign(next, part.dataset);
-          log.push(`${f.name}: pacote completo`);
+          const d = part.dataset;
+          if (d.meses) next.meses = [...d.meses].sort((a, b) => a.k.localeCompare(b.k));
+          if (d.operacoes) next.operacoes = d.operacoes;
+          if (d.recorrentes) next.recorrentes = d.recorrentes;
+          log.push(
+            `${f.name}: ${next.meses.length} meses, ${next.operacoes.length} operações, ${next.recorrentes.length} recorrentes`,
+          );
         }
         next.ficheiros.push(f.name);
       }
