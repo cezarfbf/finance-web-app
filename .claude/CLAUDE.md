@@ -176,3 +176,14 @@ KPI categories (used in `MonthlyKpis` and as `Classification` on transactions):
 - Feature branches: `feature/<name>` off `develop`
 
 All commits use the `feat:` / `fix:` / `refactor:` conventional prefix.
+
+---
+
+## Personal area (added Dec 2026)
+
+- Routes `/pessoal`, `/pessoal/mes/:k`, `/pessoal/agenda`, `/pessoal/dados` (pages in `src/pages/personal/`).
+- Data model and logic in `src/personal/`: `types.ts` (shape of `dados_dashboard.json`), `parse.ts` (CSV parser, file detection, invariant validation), `db.ts` (IndexedDB), `PersonalDataContext.tsx`.
+- **Hard rule: personal financial data never goes into the repo or the build.** It is imported in the browser and kept in IndexedDB. `.gitignore` blocks the pipeline file names.
+- `VITE_APP_MODE=static` (`src/lib/appMode.ts`): no backend/login, Personal area only — used for the public static deploy (PWA: `public/manifest.webmanifest`, `public/sw.js`, `public/_redirects`).
+- Layout is responsive: sidebar on `md+`, `BottomNav` on mobile. Nav items live in `components/layout/navItems.ts`.
+- Phase 2 (business) will reuse the same import approach before moving to `finance-core-service`.
