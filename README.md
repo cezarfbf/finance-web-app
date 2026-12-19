@@ -102,6 +102,13 @@ VITE_APP_MODE=static npm run dev     # local, Personal only
 VITE_APP_MODE=static npm run build   # static deploy (dist/)
 ```
 
+### Deploy (Vercel)
+
+- Import the repo in Vercel (framework preset: Vite). `vercel.json` sets the
+  build, output (`dist`) and SPA rewrites.
+- Environment variable (Production + Preview): `VITE_APP_MODE=static`.
+- Production branch: `develop` for now (Settings → Git), `main` later.
+
 ### Deploy (Cloudflare Pages)
 
 - Build command: `npm run build` · Output: `dist`
