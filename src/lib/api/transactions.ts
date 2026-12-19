@@ -1,26 +1,67 @@
 import { coreApi } from "./client";
-import type { Transaction } from "@/types/transaction";
+import type { Transaction, TransactionInput } from "@/types/transaction";
 
-/**
- * GET /transactions — finance-core-service.
- *
- * The current backend stub returns a minimal shape ({id, description, amount}).
- * We tolerate that and synthesize sensible defaults until the backend is
- * extended with date / counterparty / classification fields.
- */
-export async function fetchTransactions(): Promise<Transaction[]> {
-  const { data } = await coreApi.get<Array<Partial<Transaction> & { description?: string }>>(
+export async function fetchTransactions(
+  context?: "PERSONAL" | "BUSINESS",
+): Promise<Transaction[]> {
+  const { data } = await coreApi.get<Transaction[]>(
     "/transactions",
+    context ? { params: { context } } : undefined,
   );
+  return data;
+}
 
-  return data.map((row, idx) => ({
-    id: row.id ?? idx,
-    date: row.date ?? new Date().toISOString(),
-    counterparty: row.counterparty ?? row.description ?? "—",
-    reference: row.reference ?? "",
-    category: row.category ?? "other",
-    amount: typeof row.amount === "number" ? row.amount : 0,
-    classification: row.classification ?? "IGNORAR",
-    description: row.description,
-  }));
+export interface TransactionFilters {
+  context: "PERSONAL" | "BUSINESS";
+  q?: string;
+  /** Inclusive start date, ISO yyyy-MM-dd. */
+  from?: string;
+  /** Inclusive end date, ISO yyyy-MM-dd. */
+  to?: string;
+}
+
+export async function searchTransactions(
+  filters: TransactionFilters,
+): Promise<Transaction[]> {
+  const { context, q, from, to } = filters;
+  const { data } = await coreApi.get<Transaction[]>("/transactions/search", {
+    params: {
+      context,
+      ...(q ? { q } : {}),
+      ...(from ? { from } : {}),
+      ...(to ? { to } : {}),
+    },
+  });
+  return data;
+}
+
+export async function createTransaction(
+  input: TransactionInput,
+): Promise<Transaction> {
+  const { data } = await coreApi.post<Transaction>("/transactions", input);
+  return data;
+}
+
+export async function updateTransaction(
+  id: string,
+  input: TransactionInput,
+): Promise<Transaction> {
+  const { data } = await coreApi.put<Transaction>(`/transactions/${id}`, input);
+  return data;
+}
+
+export async function deleteTransaction(id: string): Promise<void> {
+  await coreApi.delete(`/transactions/${id}`);
+}
+
+export async function fetchMonthlyTransactions(
+  year: number,
+  month: number,
+  context?: "PERSONAL" | "BUSINESS",
+): Promise<Transaction[]> {
+  const { data } = await coreApi.get<Transaction[]>(
+    `/transactions/${year}/${month}`,
+    context ? { params: { context } } : undefined,
+  );
+  return data;
 }

@@ -8,6 +8,13 @@ export function RequireAuth() {
   const [isAuthed, setIsAuthed] = useState(false);
 
   useEffect(() => {
+    // DEV bypass: skip auth entirely when VITE_SKIP_AUTH=true
+    if (import.meta.env.VITE_SKIP_AUTH === "true") {
+      setIsAuthed(true);
+      setIsLoading(false);
+      return;
+    }
+
     const token = getToken();
     if (!token) {
       navigate("/login", { replace: true });

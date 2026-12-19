@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { login } from "@/lib/api/auth";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 
 export function Login() {
   const navigate = useNavigate();
@@ -82,6 +83,21 @@ export function Login() {
         >
           {submitting ? "Signing in…" : "Sign in"}
         </button>
+
+        <div className="my-4 flex items-center gap-3 text-xs text-[var(--color-text-muted)]">
+          <span className="h-px flex-1 bg-[var(--color-border)]" />
+          or
+          <span className="h-px flex-1 bg-[var(--color-border)]" />
+        </div>
+
+        <GoogleButton label="Sign in with Google" disabled={submitting} />
+
+        <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
+          Don&apos;t have an account?{" "}
+          <Link to="/signup" className="text-[var(--color-accent)] hover:underline">
+            Sign up
+          </Link>
+        </p>
       </form>
     </div>
   );

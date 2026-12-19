@@ -79,3 +79,44 @@ already aligned.
 Auth is stubbed: an `Authorization: Bearer <token>` header is added if
 `localStorage["auth.token"]` is present. Login wiring against
 `finance-identity-service` will be added in a follow-up.
+
+## Personal area & static mode (PWA)
+
+The **Pessoal** area (`/pessoal`) shows the personal-finance pipeline
+(Revolut + Brazil + company card) from files **imported in the browser**.
+The monthly close produces one bundle, `financas_pessoal.json`
+(`{ versao, gerado_em, meses, operacoes, recorrentes }`); the loose files are
+also accepted:
+
+- `dados_dashboard.json` — monthly totals per category (source of truth)
+- `operacoes_consolidadas.csv` — operation-level ledger (optional)
+- `pagamentos_recorrentes.csv` — recurring payments agenda (optional)
+
+Data is stored only in the browser's IndexedDB. It is never sent to a
+server and never committed (see `.gitignore`). On import the app checks the
+pipeline invariants (PT + BR + EMP = despesa, CSV = JSON per month × category).
+
+`VITE_APP_MODE=static` builds a backend-free version: no login, only the
+Personal area. That build is safe to host publicly because it contains code
+only, and it installs as an app on iPhone/Android ("Add to Home Screen").
+
+```bash
+VITE_APP_MODE=static npm run dev     # local, Personal only
+VITE_APP_MODE=static npm run build   # static deploy (dist/)
+```
+
+### Deploy (Vercel)
+
+- Import the repo in Vercel (framework preset: Vite). `vercel.json` sets the
+  build, output (`dist`) and SPA rewrites.
+- Environment variable (Production + Preview): `VITE_APP_MODE=static`.
+- Production branch: `develop` for now (Settings → Git), `main` later.
+
+### Deploy (Cloudflare Pages)
+
+- Build command: `npm run build` · Output: `dist`
+- Environment variable: `VITE_APP_MODE=static`
+- `public/_redirects` handles SPA routes.
+
+Monthly update: close the month in the Claude project, then open the app →
+**Dados** → import the new files on each device.
