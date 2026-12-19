@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { getCurrentUser, logout, type CurrentUser } from "@/lib/api/auth";
+import { STATIC_MODE } from "@/lib/appMode";
 
 function greeting(hour: number): string {
   if (hour < 12) return "Good morning";
@@ -29,16 +30,17 @@ export function Header() {
     queryKey: ["current-user"],
     queryFn: getCurrentUser,
     staleTime: 5 * 60_000,
+    enabled: !STATIC_MODE,
   });
 
   return (
-    <header className="mb-6 flex items-center justify-between">
+    <header className="mb-5 flex items-center justify-between md:mb-6">
       <div>
         <h1 className="text-[22px] font-semibold tracking-tight">
           {greeting(now.getHours())}
         </h1>
         <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">
-          {DATE_FMT.format(now)} · Personal
+          {DATE_FMT.format(now)} · {STATIC_MODE ? "Personal · local data" : "Personal"}
         </p>
       </div>
 
@@ -46,7 +48,7 @@ export function Header() {
         <span className="text-xs font-semibold tracking-wide text-[var(--color-text-muted)]">
           EUR
         </span>
-        <UserMenu user={user} />
+        {!STATIC_MODE && <UserMenu user={user} />}
       </div>
     </header>
   );
