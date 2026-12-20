@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
 import { router } from "./router";
 import { FinanceDataProvider } from "./finance/FinanceDataContext";
+import { registarPwa } from "./lib/pwaUpdate";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,9 +27,5 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 
-// PWA: cache the app shell so it opens offline (personal data is in IndexedDB).
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
-  });
-}
+// PWA: cache the app shell (personal data is in IndexedDB) and reload on new deploys.
+registarPwa();
