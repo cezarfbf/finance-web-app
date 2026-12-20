@@ -1,9 +1,11 @@
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { mobileNavItems } from "./navItems";
+import { mobileNavItemsFor } from "./navItems";
+import { useContexto } from "@/finance/contexto";
 
 /** Mobile navigation (replaces the sidebar below the md breakpoint). */
 export function BottomNav() {
+  const mobileNavItems = mobileNavItemsFor(useContexto());
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[var(--color-border)] bg-[var(--color-surface)] md:hidden"

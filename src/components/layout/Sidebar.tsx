@@ -3,9 +3,11 @@ import { Settings, Search, LogOut, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/lib/api/auth";
 import { STATIC_MODE } from "@/lib/appMode";
-import { navItems, type NavItem } from "./navItems";
+import { navItemsFor, type NavItem } from "./navItems";
+import { useContexto } from "@/finance/contexto";
 
 export function Sidebar() {
+  const navItems = navItemsFor(useContexto());
   return (
     <aside className="hidden h-screen w-16 md:flex shrink-0 flex-col items-center justify-between border-r border-[var(--color-border)] bg-[var(--color-surface)] py-4">
       <div className="flex flex-col items-center gap-2">

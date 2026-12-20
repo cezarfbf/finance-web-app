@@ -1,159 +1,104 @@
-import { useMemo, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Navigate, useParams } from "react-router-dom";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
-import { cn } from "@/lib/utils";
-import { usePersonalData } from "@/personal/PersonalDataContext";
-import { eur, mesLongo, signed, TONE } from "@/personal/format";
-import { PageTitle, RequireDataset, Stat } from "./shared";
+import { PageTitle, RequireData, Stat } from "@/components/finance/ui";
+import { CategoryList, type CategoryRow } from "@/components/finance/CategoryList";
+import { MonthNav } from "@/components/finance/MonthNav";
+import { useFinanceData } from "@/finance/FinanceDataContext";
+import { brl, eur0, mesTitulo, signed0, TONE } from "@/finance/format";
+import { corDespesa, corReceita, GENERICA } from "@/personal/regras";
+import type { CategoriaMes } from "@/personal/types";
 
 export function PersonalMonth() {
   return (
-    <RequireDataset>
+    <RequireData contexto="pessoal">
       <Month />
-    </RequireDataset>
+    </RequireData>
   );
+}
+
+/** Origin mix text, as in dashboard_pessoal.html. */
+function mix(c: CategoriaMes): string | undefined {
+  const emp = c.emp ?? 0;
+  const p = [c.pt > 0 && `PT ${eur0(c.pt)}`, c.br > 0 && `BR ${eur0(c.br)}`, emp > 0 && `Empresa ${eur0(emp)}`].filter(Boolean);
+  if (p.length > 1) return p.join(" · ");
+  if (emp > 0 && !c.pt && !c.br) return "conta empresa";
+  if (c.br > 0 && !c.pt) return "Brasil";
+  return undefined;
 }
 
 function Month() {
   const { k } = useParams();
-  const { dataset } = usePersonalData();
+  const { dataset } = useFinanceData();
   const meses = dataset!.meses;
   const idx = meses.findIndex((m) => m.k === k);
-  const [aberta, setAberta] = useState<string | null>(null);
   const m = meses[idx];
-  const ops = useMemo(
-    () => dataset!.operacoes.filter((o) => o.mes === k),
-    [dataset, k],
-  );
   if (!m) return <Navigate to={`/pessoal/mes/${meses[meses.length - 1].k}`} replace />;
 
+  const ops = dataset!.operacoes.filter((o) => o.mes === m.k && o.fluxo === "despesa");
   const saldo = m.receita - m.despesa;
-  const prev = meses[idx - 1];
-  const next = meses[idx + 1];
-  const cats = Object.entries(m.cats).sort((a, b) => b[1].t - a[1].t);
-  const rec = Object.entries(m.rec).sort((a, b) => b[1] - a[1]);
+  const rows: CategoryRow[] = Object.entries(m.cats)
+    .sort((a, b) => b[1].t - a[1].t)
+    .map(([nome, c]) => {
+      const opsCat = ops.filter((o) => o.categoria === nome);
+      const tags = [GENERICA.has(nome) ? "por categorizar" : null, mix(c)].filter(Boolean).join(" · ") || undefined;
+      return {
+        nome,
+        t: c.t,
+        n: c.n,
+        tone: corDespesa(nome),
+        share: c.t / m.despesa,
+        tags: GENERICA.has(nome) ? <span className="text-[var(--kpi-iva-apurado)]">{tags}</span> : tags,
+        detalhes: opsCat.length
+          ? opsCat.map((o) => ({
+              data: o.data,
+              prefix: o.origem,
+              label: o.descricao,
+              valor: o.valorEur,
+              aviso: o.confianca && o.confianca !== "confirmado" ? o.confianca : undefined,
+            }))
+          : (c.i ?? []).map(([d, v, or]) => ({ prefix: or, label: d, valor: v })),
+        restantes: !opsCat.length && c.i?.length && c.i.length < c.n ? c.n - c.i.length : undefined,
+      };
+    });
+  if (m.cats_br_only)
+    rows.push({ nome: "Portugal — sem quebra por categoria", t: m.despesa_pt, tone: TONE.despesa, share: m.despesa_pt / m.despesa, tags: "por curar", faded: true });
+
+  const tags = [!m.despesa_curada && "PT estimado", m.despesa_incompleta && "incompleto"].filter(Boolean) as string[];
 
   return (
     <div className="space-y-4">
       <PageTitle
-        title={mesLongo(m.k).replace(/^./, (c) => c.toUpperCase())}
-        sub={`Câmbio EUR/BRL ${m.taxa}${m.despesa_incompleta ? " · incompleto" : ""}`}
-        right={
-          <div className="flex gap-1">
-            <NavBtn to={prev && `/pessoal/mes/${prev.k}`} label="Mês anterior"><ChevronLeft size={18} /></NavBtn>
-            <NavBtn to={next && `/pessoal/mes/${next.k}`} label="Mês seguinte"><ChevronRight size={18} /></NavBtn>
-          </div>
-        }
+        title={mesTitulo(m.k)}
+        sub={tags.join(" · ") || undefined}
+        right={<MonthNav base="/pessoal/mes" prev={meses[idx - 1]?.k} next={meses[idx + 1]?.k} />}
       />
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Despesa" value={eur(m.despesa)} tone={TONE.despesa} />
-        <Stat label="Receita" value={eur(m.receita)} tone={TONE.receita} />
-        <Stat label="Saldo" value={signed(saldo)} tone={saldo >= 0 ? TONE.receita : TONE.despesa} />
-        <Card className="p-4 md:p-5">
-          <div className="text-[0.7rem] uppercase tracking-wide text-[var(--color-text-muted)]">Origem</div>
-          <OriginBar pt={m.despesa_pt} br={m.despesa_br} emp={m.despesa_emp ?? 0} />
-        </Card>
+      <div className="grid grid-cols-3 gap-3">
+        <Stat label="Receitas" value={eur0(m.receita)} tone={TONE.receita} />
+        <Stat label="Despesas" value={eur0(m.despesa)} tone={TONE.despesa} />
+        <Stat label="Saldo" value={signed0(saldo)} tone={saldo >= 0 ? TONE.receita : TONE.despesa} />
       </div>
-
+      <p className="text-xs text-[var(--color-text-muted)]">
+        Portugal {eur0(m.despesa_pt)} · Brasil {eur0(m.despesa_br)} ({brl(m.brl)} @ {m.taxa})
+        {m.despesa_emp ? ` · Conta empresa ${eur0(m.despesa_emp)}` : ""}
+      </p>
       <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
         <Card className="p-4 md:p-6">
           <CardHeader>
             <CardTitle>Despesas por categoria</CardTitle>
           </CardHeader>
-          <ul className="divide-y divide-[var(--color-border-soft)]">
-            {cats.map(([nome, c]) => {
-              const itens = c.i ?? [];
-              const opsCat = ops.filter((o) => o.fluxo === "despesa" && o.categoria === nome);
-              const temDetalhe = itens.length > 0 || opsCat.length > 0;
-              const open = aberta === nome;
-              return (
-                <li key={nome} className="py-2">
-                  <button
-                    type="button"
-                    disabled={!temDetalhe}
-                    onClick={() => setAberta(open ? null : nome)}
-                    className="flex w-full items-center justify-between gap-2 text-left text-sm"
-                  >
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <ChevronDown size={14} className={cn("shrink-0 transition-transform", !temDetalhe && "opacity-0", open && "rotate-180")} />
-                      <span className="truncate">{nome}</span>
-                      <span className="text-xs text-[var(--color-text-muted)]">{c.n}</span>
-                    </span>
-                    <span className="flex items-center gap-2 tabular-nums">
-                      <OriginDots pt={c.pt} br={c.br} emp={c.emp ?? 0} />
-                      {eur(c.t)}
-                    </span>
-                  </button>
-                  {open && (
-                    <ul className="mt-2 space-y-1 rounded-xl bg-[var(--color-inset)] p-3 text-xs">
-                      {(opsCat.length ? opsCat.map((o) => [o.descricao, o.valorEur, o.origem, o.data, o.confianca] as const) : itens.map(([d, v, or]) => [d, v, or, "", ""] as const)).map(
-                        ([d, v, or, data, conf], i) => (
-                          <li key={i} className="flex justify-between gap-3">
-                            <span className="min-w-0">
-                              <span className="text-[var(--color-text-muted)]">{data ? `${data.slice(8, 10)}/${data.slice(5, 7)} · ` : ""}{or}</span>{" "}
-                              {d}
-                              {conf && conf !== "confirmado" ? <span className="ml-1 text-[var(--kpi-iva-apurado)]">({conf})</span> : null}
-                            </span>
-                            <span className="shrink-0 tabular-nums">{eur(v)}</span>
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <CategoryList rows={rows} />
         </Card>
-
         <Card className="h-fit p-4 md:p-6">
           <CardHeader>
             <CardTitle>Receitas</CardTitle>
           </CardHeader>
-          <ul className="space-y-2 text-sm">
-            {rec.map(([nome, v]) => (
-              <li key={nome} className="flex justify-between gap-2">
-                <span>{nome}</span>
-                <span className="tabular-nums" style={{ color: TONE.receita }}>{eur(v)}</span>
-              </li>
-            ))}
-          </ul>
+          <CategoryList
+            rows={Object.entries(m.rec)
+              .sort((a, b) => b[1] - a[1])
+              .map(([nome, v]) => ({ nome, t: v, tone: corReceita(nome), share: v / m.receita }))}
+          />
         </Card>
       </div>
     </div>
-  );
-}
-
-function NavBtn({ to, label, children }: { to?: string; label: string; children: React.ReactNode }) {
-  const cls = "flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]";
-  if (!to) return <span className={cn(cls, "opacity-30")}>{children}</span>;
-  return <Link to={to} title={label} className={cls}>{children}</Link>;
-}
-
-function OriginBar({ pt, br, emp }: { pt: number; br: number; emp: number }) {
-  const t = pt + br + emp || 1;
-  return (
-    <div className="mt-2">
-      <div className="flex h-2 overflow-hidden rounded-full">
-        <div style={{ width: `${(pt / t) * 100}%`, background: TONE.pt }} />
-        <div style={{ width: `${(br / t) * 100}%`, background: TONE.br }} />
-        <div style={{ width: `${(emp / t) * 100}%`, background: TONE.emp }} />
-      </div>
-      <div className="mt-1.5 flex flex-wrap gap-x-2 text-[11px] text-[var(--color-text-muted)]">
-        <span>PT {Math.round(pt)}</span><span>BR {Math.round(br)}</span><span>Empresa {Math.round(emp)}</span>
-      </div>
-    </div>
-  );
-}
-
-function OriginDots({ pt, br, emp }: { pt: number; br: number; emp: number }) {
-  return (
-    <span className="flex gap-0.5">
-      {pt > 0 && <i className="h-1.5 w-1.5 rounded-full" style={{ background: TONE.pt }} title="Portugal" />}
-      {br > 0 && <i className="h-1.5 w-1.5 rounded-full" style={{ background: TONE.br }} title="Brasil" />}
-      {emp > 0 && <i className="h-1.5 w-1.5 rounded-full" style={{ background: TONE.emp }} title="Pago pela empresa" />}
-    </span>
   );
 }

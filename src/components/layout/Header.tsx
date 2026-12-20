@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { getCurrentUser, logout, type CurrentUser } from "@/lib/api/auth";
 import { STATIC_MODE } from "@/lib/appMode";
+import { ContextSwitch } from "@/components/finance/ContextSwitch";
 
 function greeting(hour: number): string {
   if (hour < 12) return "Good morning";
@@ -25,6 +26,7 @@ function initialOf(user: CurrentUser | null | undefined): string {
 
 export function Header() {
   const now = new Date();
+  const { pathname } = useLocation();
 
   const { data: user } = useQuery({
     queryKey: ["current-user"],
@@ -33,6 +35,7 @@ export function Header() {
     enabled: !STATIC_MODE,
   });
 
+  const emFinancas = STATIC_MODE || /^\/(pessoal|empresa)/.test(pathname);
   return (
     <header className="mb-5 flex items-center justify-between md:mb-6">
       <div>
@@ -40,14 +43,17 @@ export function Header() {
           {greeting(now.getHours())}
         </h1>
         <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">
-          {DATE_FMT.format(now)} · {STATIC_MODE ? "Personal · local data" : "Personal"}
+          {DATE_FMT.format(now)}
+          {STATIC_MODE ? " · dados locais" : ""}
         </p>
       </div>
 
       <div className="flex items-center gap-3.5">
-        <span className="text-xs font-semibold tracking-wide text-[var(--color-text-muted)]">
-          EUR
-        </span>
+        {emFinancas ? (
+          <ContextSwitch />
+        ) : (
+          <span className="text-xs font-semibold tracking-wide text-[var(--color-text-muted)]">EUR</span>
+        )}
         {!STATIC_MODE && <UserMenu user={user} />}
       </div>
     </header>
