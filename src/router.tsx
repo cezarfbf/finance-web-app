@@ -3,7 +3,11 @@ import { STATIC_MODE } from "./lib/appMode";
 import { PersonalOverview } from "./pages/personal/PersonalOverview";
 import { PersonalMonth } from "./pages/personal/PersonalMonth";
 import { PersonalAgenda } from "./pages/personal/PersonalAgenda";
-import { PersonalImport } from "./pages/personal/PersonalImport";
+import { DataPage } from "./pages/DataPage";
+import { EmpresaOverview } from "./pages/empresa/EmpresaOverview";
+import { EmpresaMonth } from "./pages/empresa/EmpresaMonth";
+import { EmpresaAgenda } from "./pages/empresa/EmpresaAgenda";
+import { ultimoContexto } from "./finance/contexto";
 import { AppLayout } from "./components/layout/AppLayout";
 import { RequireAuth } from "./components/auth/RequireAuth";
 import { Dashboard } from "./pages/Dashboard";
@@ -15,13 +19,18 @@ import { Login } from "./pages/Login";
 import { SignUp } from "./pages/SignUp";
 import { GoogleCallback } from "./pages/GoogleCallback";
 
-/** Personal area: local data only (IndexedDB), works with or without backend. */
+/** Pessoal and Empresa areas: local data only (IndexedDB), same four sections each. */
 const personalRoutes: RouteObject[] = [
   { path: "pessoal", element: <PersonalOverview /> },
   { path: "pessoal/mes", element: <PersonalMonth /> },
   { path: "pessoal/mes/:k", element: <PersonalMonth /> },
   { path: "pessoal/agenda", element: <PersonalAgenda /> },
-  { path: "pessoal/dados", element: <PersonalImport /> },
+  { path: "pessoal/dados", element: <DataPage /> },
+  { path: "empresa", element: <EmpresaOverview /> },
+  { path: "empresa/mes", element: <EmpresaMonth /> },
+  { path: "empresa/mes/:k", element: <EmpresaMonth /> },
+  { path: "empresa/agenda", element: <EmpresaAgenda /> },
+  { path: "empresa/dados", element: <DataPage /> },
 ];
 
 /** Static deploy: no login, no backend — only the Personal area. */
@@ -30,9 +39,9 @@ const staticRoutes: RouteObject[] = [
     path: "/",
     element: <AppLayout />,
     children: [
-      { index: true, element: <Navigate to="/pessoal" replace /> },
+      { index: true, element: <Navigate to={`/${ultimoContexto()}`} replace /> },
       ...personalRoutes,
-      { path: "*", element: <Navigate to="/pessoal" replace /> },
+      { path: "*", element: <Navigate to={`/${ultimoContexto()}`} replace /> },
     ],
   },
 ];

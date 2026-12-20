@@ -1,3 +1,4 @@
+import type { EmpresaDataset } from "@/empresa/types";
 import type {
   MesDashboard,
   Operacao,
@@ -99,7 +100,12 @@ export type ImportedPart =
   | { kind: "meses"; meses: MesDashboard[] }
   | { kind: "operacoes"; operacoes: Operacao[] }
   | { kind: "recorrentes"; recorrentes: Recorrente[] }
-  | { kind: "bundle"; dataset: Partial<PersonalDataset> };
+  | { kind: "bundle"; dataset: Partial<PersonalDataset> }
+  | {
+      kind: "financas";
+      pessoal?: Partial<PersonalDataset>;
+      empresa?: Omit<EmpresaDataset, "importedAt">;
+    };
 
 /** Detects which pipeline file a text is, by content (not by name). */
 export function detectFile(name: string, text: string): ImportedPart {
@@ -107,11 +113,18 @@ export function detectFile(name: string, text: string): ImportedPart {
   if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
     const json: unknown = JSON.parse(trimmed);
     if (isMesArray(json)) return { kind: "meses", meses: json };
+    if (json && typeof json === "object" && ("pessoal" in json || "empresa" in json)) {
+      const d = json as { pessoal?: Partial<PersonalDataset>; empresa?: Omit<EmpresaDataset, "importedAt"> };
+      if (d.pessoal && !isMesArray(d.pessoal.meses)) throw new Error(`${name}: secção "pessoal" inválida.`);
+      if (d.empresa && !(Array.isArray(d.empresa.meses) && Array.isArray(d.empresa.transacoes)))
+        throw new Error(`${name}: secção "empresa" inválida.`);
+      return { kind: "financas", pessoal: d.pessoal, empresa: d.empresa };
+    }
     if (json && typeof json === "object" && "meses" in json) {
       const d = json as Partial<PersonalDataset>;
       if (isMesArray(d.meses)) return { kind: "bundle", dataset: d };
     }
-    throw new Error(`${name}: JSON não reconhecido (esperava dados_dashboard.json).`);
+    throw new Error(`${name}: JSON não reconhecido (esperava financas.json ou dados_dashboard.json).`);
   }
   const header = parseCsv(trimmed.split(/\r?\n/, 1)[0])[0] ?? [];
   if (header.includes("fluxo") && header.includes("valor_eur"))

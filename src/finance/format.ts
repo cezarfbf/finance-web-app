@@ -13,11 +13,28 @@ export function mesLongo(k: string): string {
 }
 export const mesCurto = (k: string) => mesLongo(k).slice(0, 3);
 
-/** Colour tokens for personal views. */
+/** Colour tokens for finance views (CSS variables from index.css). */
 export const TONE = {
   despesa: "var(--kpi-custos)",
   receita: "var(--kpi-receita)",
   pt: "var(--kpi-retiradas)",
   br: "var(--kpi-iva-pago)",
   emp: "var(--kpi-pessoais)",
+  operacional: "var(--kpi-custos)",
+  impostos: "var(--kpi-iva-apurado)",
+  retirada: "var(--kpi-retiradas)",
+  financiamento: "var(--kpi-pessoais)",
+  interno: "var(--kpi-ignorar)",
 };
+
+/** "janeiro a novembro 2026" for a list of months ordered by k. */
+export function periodo(meses: { k: string }[]): string {
+  if (!meses.length) return "";
+  return `${mesLongo(meses[0].k).split(" ")[0]} a ${mesLongo(meses[meses.length - 1].k)}`;
+}
+
+/** "Novembro 2026" */
+export const mesTitulo = (k: string) => mesLongo(k).replace(/^./, (c) => c.toUpperCase());
+
+/** Signed amount without decimals ("+5 812 €"). */
+export const signed0 = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + EUR0.format(Math.abs(v));

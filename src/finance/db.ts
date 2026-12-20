@@ -1,12 +1,11 @@
-import type { PersonalDataset } from "./types";
-
 /**
- * Personal data lives only in this browser (IndexedDB). Nothing is sent to a
+ * Financial data lives only in this browser (IndexedDB). Nothing is sent to a
  * server and nothing is bundled in the build.
+ * Keys: "current" = personal dataset (kept for backward compatibility), "empresa".
  */
 const DB_NAME = "finance-personal";
 const STORE = "datasets";
-const KEY = "current";
+export type DatasetKey = "current" | "empresa";
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -26,6 +25,6 @@ async function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRe
   }).finally(() => db.close());
 }
 
-export const loadDataset = () => tx<PersonalDataset | undefined>("readonly", (s) => s.get(KEY));
-export const saveDataset = (d: PersonalDataset) => tx("readwrite", (s) => s.put(d, KEY));
-export const clearDataset = () => tx("readwrite", (s) => s.delete(KEY));
+export const load = <T>(key: DatasetKey) => tx<T | undefined>("readonly", (s) => s.get(key));
+export const save = (key: DatasetKey, value: unknown) => tx("readwrite", (s) => s.put(value, key));
+export const remove = (key: DatasetKey) => tx("readwrite", (s) => s.delete(key));
