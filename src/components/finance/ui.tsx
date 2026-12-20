@@ -40,7 +40,7 @@ export function RequireData({ contexto, children }: { contexto: Contexto; childr
       <Upload className="mx-auto mb-3 text-[var(--color-accent)]" size={28} />
       <h2 className="text-lg font-semibold">Sem dados {contexto === "pessoal" ? "pessoais" : "da empresa"} neste dispositivo</h2>
       <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-        Importa o <code>financas.json</code> do fecho do mês. Os dados ficam só neste browser.
+        Importa o <code>{contexto === "pessoal" ? "financas_pessoal.json" : "financas_empresa.json"}</code> do fecho do mês. Os dados ficam só neste browser.
       </p>
       <Link
         to={`/${contexto}/dados`}

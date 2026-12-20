@@ -14,8 +14,11 @@ interface FinanceDataState {
   loading: boolean;
   issues: ValidationIssue[];
   empresaIssues: ValidationIssue[];
-  /** Imports pipeline files; each part present replaces the stored one. */
-  importFiles: (files: File[]) => Promise<string[]>;
+  /**
+   * Imports pipeline files; each part present replaces the stored one.
+   * With `esperado`, files of the other context are refused.
+   */
+  importFiles: (files: File[], esperado?: Contexto) => Promise<string[]>;
   clear: (which: Contexto) => Promise<void>;
 }
 
@@ -40,7 +43,7 @@ export function FinanceDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const importFiles = useCallback(
-    async (files: File[]) => {
+    async (files: File[], esperado?: Contexto) => {
       const now = new Date().toISOString();
       let pessoal: PersonalDataset | null = null;
       let emp: EmpresaDataset | null = null;
@@ -48,7 +51,13 @@ export function FinanceDataProvider({ children }: { children: ReactNode }) {
       const log: string[] = [];
       for (const f of files) {
         const part = detectFile(f.name, await f.text());
-        if (part.kind === "financas") {
+        const ctx: Contexto | "ambos" = part.kind === "empresa" ? "empresa" : part.kind === "financas" ? "ambos" : "pessoal";
+        if (esperado && ctx !== "ambos" && ctx !== esperado)
+          throw new Error(`${f.name} é um ficheiro ${ctx === "empresa" ? "da empresa" : "pessoal"}. Importa-o no cartão ${ctx === "empresa" ? "Empresa" : "Pessoal"}.`);
+        if (part.kind === "empresa") {
+          emp = { ...part.empresa, meses: byK(part.empresa.meses), importedAt: now };
+          log.push(`Empresa: ${emp.meses.length} meses, ${emp.transacoes.length} lançamentos, ${emp.agenda.length} compromissos`);
+        } else if (part.kind === "financas") {
           if (part.pessoal) {
             const p = touchP();
             if (part.pessoal.meses) p.meses = byK(part.pessoal.meses);

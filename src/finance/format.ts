@@ -25,6 +25,7 @@ export const TONE = {
   retirada: "var(--kpi-retiradas)",
   financiamento: "var(--kpi-pessoais)",
   interno: "var(--kpi-ignorar)",
+  fixo: "var(--fin-fixo)",
 };
 
 /** "janeiro a novembro 2026" for a list of months ordered by k. */
@@ -38,3 +39,9 @@ export const mesTitulo = (k: string) => mesLongo(k).replace(/^./, (c) => c.toUpp
 
 /** Signed amount without decimals ("+5 812 €"). */
 export const signed0 = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + EUR0.format(Math.abs(v));
+
+/** "R$ 1.234,56" */
+export const brl = (v: number) => "R$ " + v.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Whole percent of a total ("12%"), "—" when the total is zero. */
+export const pct = (v: number, total: number) => (total ? `${((v / total) * 100).toFixed(0)}%` : "—");

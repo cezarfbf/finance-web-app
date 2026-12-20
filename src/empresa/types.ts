@@ -43,9 +43,38 @@ export interface TransacaoEmpresa {
   tipo: string;
 }
 
+/** Projected month (same rules as the company dashboard). */
+export interface MesPrevisto {
+  k: string;
+  receita: number;
+  operacional: number;
+  impostos: number;
+  retirada: number;
+  resultado: number;
+}
+
+/** One line of "Base da projeção". */
+export interface BaseProjecao {
+  categoria: string;
+  natureza: Natureza;
+  base: string;
+  /** Unit value (median). */
+  valor: number;
+  vezes: number;
+  total: number;
+  meses_observados: number;
+}
+
+export interface ProjecaoEmpresa {
+  meses: MesPrevisto[];
+  base: BaseProjecao[];
+  regras: string;
+}
+
 export interface EmpresaDataset {
   meses: MesEmpresa[];
   transacoes: TransacaoEmpresa[];
   agenda: Recorrente[];
+  projecao?: ProjecaoEmpresa;
   importedAt: string;
 }

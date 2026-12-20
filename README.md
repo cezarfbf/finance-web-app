@@ -85,7 +85,7 @@ Auth is stubbed: an `Authorization: Bearer <token>` header is added if
 Two contexts, switched in the header, with the same sections (Resumo, Mês,
 Agenda, Dados): **Pessoal** (Revolut + Brazil + company card) and **Empresa**
 (Vivid company account: result by nature, categories, cash, fiscal agenda).
-The monthly close produces one file, `financas.json`
+The monthly close produces one file, `financas_pessoal.json / financas_empresa.json`
 (`{ versao: 2, gerado_em, pessoal: {...}, empresa: {...} }`), **imported in the
 browser**. Older personal-only files are still accepted:
 
