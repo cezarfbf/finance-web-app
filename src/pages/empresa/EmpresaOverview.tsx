@@ -95,58 +95,66 @@ function Overview() {
         <CardHeader>
           <CardTitle>Demonstração de resultado</CardTitle>
         </CardHeader>
-        <div className="-mx-1 overflow-x-auto">
-          <table className="w-full min-w-[560px] text-right text-sm tabular-nums">
-            <thead className="text-[0.7rem] uppercase text-[var(--color-text-muted)]">
-              <tr>
-                {["Mês", "Receita", "Operacional", "Impostos", "Retiradas", "Despesas", "Resultado"].map((h, i) => (
-                  <th key={h} className={i === 0 ? "py-1.5 pl-1 text-left" : "py-1.5"}>
-                    {h}
-                  </th>
-                ))}
+        <table className="w-full table-fixed text-right text-[13px] tabular-nums sm:text-sm">
+          <colgroup>
+            <col className="w-[22%] sm:w-[12%]" />
+          </colgroup>
+          <thead className="text-[0.65rem] uppercase tracking-wide text-[var(--color-text-muted)]">
+            <tr className="border-b border-[var(--color-border-soft)]">
+              <th className="py-2 text-left font-medium">Mês</th>
+              <th className="py-2 font-medium">Receita</th>
+              <th className="hidden py-2 font-medium sm:table-cell">Operac.</th>
+              <th className="hidden py-2 font-medium sm:table-cell">Impostos</th>
+              <th className="hidden py-2 font-medium sm:table-cell">Retiradas</th>
+              <th className="py-2 font-medium">Despesas</th>
+              <th className="py-2 font-medium">Resultado</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--color-border-soft)]">
+            {linhas.map((m) => (
+              <tr key={m.k} className={m.previsto ? "italic text-[var(--color-text-muted)]" : ""}>
+                <td className="py-2 text-left">
+                  {m.previsto ? (
+                    <>
+                      <span className="capitalize">{mesCurto(m.k)}</span> <span className="text-[0.65rem] not-italic">prev.</span>
+                    </>
+                  ) : (
+                    <Link to={`/empresa/mes/${m.k}`} className="capitalize underline-offset-2 hover:text-[var(--color-accent)] hover:underline">
+                      {mesCurto(m.k)}
+                    </Link>
+                  )}
+                </td>
+                <td>{eur0(m.receita)}</td>
+                <td className="hidden sm:table-cell">{eur0(m.operacional)}</td>
+                <td className="hidden sm:table-cell">{eur0(m.impostos)}</td>
+                <td className="hidden sm:table-cell">{eur0(m.retirada)}</td>
+                <td>{eur0(despesas(m))}</td>
+                <td style={{ color: cor(m.resultado) }}>{signed0(m.resultado)}</td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border-soft)]">
-              {linhas.map((m) => (
-                <tr key={m.k} className={m.previsto ? "text-[var(--color-text-muted)] italic" : ""}>
-                  <td className="py-1.5 pl-1 text-left capitalize">
-                    {m.previsto ? (
-                      <>{mesCurto(m.k)} <span className="normal-case">prev.</span></>
-                    ) : (
-                      <Link to={`/empresa/mes/${m.k}`} className="hover:text-[var(--color-accent)]">
-                        {mesCurto(m.k)}
-                      </Link>
-                    )}
-                  </td>
-                  <td>{eur0(m.receita)}</td>
-                  <td>{eur0(m.operacional)}</td>
-                  <td>{eur0(m.impostos)}</td>
-                  <td>{eur0(m.retirada)}</td>
-                  <td>{eur0(despesas(m))}</td>
-                  <td style={{ color: cor(m.resultado) }}>{signed0(m.resultado)}</td>
-                </tr>
-              ))}
-              <tr className="font-semibold">
-                <td className="py-1.5 pl-1 text-left">{ind.temProjecao ? "Ano (prev.)" : "Total"}</td>
-                <td>{eur0(ind.ano.receita)}</td>
-                <td>{eur0(ind.ano.operacional)}</td>
-                <td>{eur0(ind.ano.impostos)}</td>
-                <td>{eur0(ind.ano.retirada)}</td>
-                <td>{eur0(ind.ano.despesas)}</td>
-                <td style={{ color: cor(ind.ano.resultado) }}>{signed0(ind.ano.resultado)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        {ind.temProjecao && (
-          <p className="mt-3 text-xs text-[var(--color-text-muted)]">
-            Fecho previsto: resultado {signed0(ind.ano.resultado)} sobre receita {eur0(ind.ano.receita)} (margem {pc(ind.margemAno)}).
-          </p>
-        )}
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-[var(--color-border)] font-semibold">
+              <td className="py-2 text-left">{ind.temProjecao ? "Ano" : "Total"}</td>
+              <td>{eur0(ind.ano.receita)}</td>
+              <td className="hidden sm:table-cell">{eur0(ind.ano.operacional)}</td>
+              <td className="hidden sm:table-cell">{eur0(ind.ano.impostos)}</td>
+              <td className="hidden sm:table-cell">{eur0(ind.ano.retirada)}</td>
+              <td>{eur0(ind.ano.despesas)}</td>
+              <td style={{ color: cor(ind.ano.resultado) }}>{signed0(ind.ano.resultado)}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p className="mt-3 text-xs text-[var(--color-text-muted)]">
+          {ind.temProjecao
+            ? `Fecho previsto: resultado ${signed0(ind.ano.resultado)} sobre receita ${eur0(ind.ano.receita)} (margem ${pc(ind.margemAno)}). `
+            : ""}
+          <span className="sm:hidden">Despesas = operacional + impostos + retiradas; toca no mês para o detalhe.</span>
+        </p>
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Onde o dinheiro entra e sai</CardTitle>
           </CardHeader>
@@ -158,40 +166,32 @@ function Overview() {
           />
         </Card>
         {e.projecao && (
-          <Card className="h-fit">
+          <Card className="h-fit min-w-0">
             <CardHeader>
               <CardTitle>Base da projeção</CardTitle>
             </CardHeader>
-            <div className="-mx-1 overflow-x-auto">
-              <table className="w-full min-w-[440px] text-right text-sm tabular-nums">
-                <thead className="text-[0.7rem] uppercase text-[var(--color-text-muted)]">
-                  <tr>
-                    <th className="py-1.5 pl-1 text-left">Categoria</th>
-                    <th className="text-left">Base</th>
-                    <th>Valor</th>
-                    <th>Vezes</th>
-                    <th>Total previsto</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--color-border-soft)]">
-                  {e.projecao.base
-                    .filter((b) => b.total > 0)
-                    .sort((a, b) => ordemNatureza(a.natureza) - ordemNatureza(b.natureza) || b.total - a.total)
-                    .map((b) => (
-                      <tr key={b.categoria}>
-                        <td className="py-1.5 pl-1 text-left">
-                          <span className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: natureza(b.natureza).tone }} />
-                          {b.categoria}
-                        </td>
-                        <td className="text-left text-xs text-[var(--color-text-muted)]">{b.base}</td>
-                        <td>{eur(b.valor)}</td>
-                        <td>{b.vezes}</td>
-                        <td>{eur0(b.total)}</td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="divide-y divide-[var(--color-border-soft)] text-sm">
+              {e.projecao.base
+                .filter((b) => b.total > 0)
+                .sort((a, b) => ordemNatureza(a.natureza) - ordemNatureza(b.natureza) || b.total - a.total)
+                .map((b) => (
+                  <li key={b.categoria} className="flex items-start justify-between gap-3 py-2">
+                    <span className="flex min-w-0 items-start gap-2">
+                      <span className="mt-1.5 size-2.5 shrink-0 rounded-sm" style={{ background: natureza(b.natureza).tone }} />
+                      <span className="min-w-0">
+                        <span className="block">{b.categoria}</span>
+                        <span className="block text-xs text-[var(--color-text-muted)]">{b.base}</span>
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right tabular-nums">
+                      <span className="block font-medium">{eur0(b.total)}</span>
+                      <span className="block text-xs text-[var(--color-text-muted)]">
+                        {eur(b.valor)} × {b.vezes}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+            </ul>
             <p className="mt-3 text-xs text-[var(--color-text-muted)]">{e.projecao.regras}</p>
             <p className="mt-1 text-xs text-[var(--color-text-muted)]">
               Não projetadas: {e.projecao.base.filter((b) => b.total === 0).map((b) => b.categoria).join(", ") || "—"}.
