@@ -179,11 +179,20 @@ All commits use the `feat:` / `fix:` / `refactor:` conventional prefix.
 
 ---
 
-## Personal area (added Dec 2026)
+## Pessoal & Empresa areas (Dec 2026)
 
-- Routes `/pessoal`, `/pessoal/mes/:k`, `/pessoal/agenda`, `/pessoal/dados` (pages in `src/pages/personal/`).
-- Data model and logic in `src/personal/`: `types.ts` (shape of `dados_dashboard.json`), `parse.ts` (CSV parser, file detection, invariant validation), `db.ts` (IndexedDB), `PersonalDataContext.tsx`.
-- **Hard rule: personal financial data never goes into the repo or the build.** It is imported in the browser and kept in IndexedDB. `.gitignore` blocks the pipeline file names.
-- `VITE_APP_MODE=static` (`src/lib/appMode.ts`): no backend/login, Personal area only — used for the public static deploy (PWA: `public/manifest.webmanifest`, `public/sw.js`, `public/_redirects`).
-- Layout is responsive: sidebar on `md+`, `BottomNav` on mobile. Nav items live in `components/layout/navItems.ts`.
-- Phase 2 (business) will reuse the same import approach before moving to `finance-core-service`.
+- Two contexts with the **same four sections**: Resumo, Mês, Agenda, Dados. Switch in the header (`components/finance/ContextSwitch.tsx`), context comes from the URL (`/pessoal/...` or `/empresa/...`, `finance/contexto.ts`); the last one is remembered for `/`.
+- Routes: `/pessoal`, `/pessoal/mes/:k`, `/pessoal/agenda`, `/empresa`, `/empresa/mes/:k`, `/empresa/agenda`, and `/pessoal/dados` = `/empresa/dados` (shared `pages/DataPage.tsx`).
+- Shared building blocks in `components/finance/` (Stat, PageTitle, RequireData, SegmentBar, MonthBars, CategoryList, AgendaList, MonthNav, TopList, ValidationBadge). Reuse them for any new financial view; do not fork per context.
+- Data layer in `src/finance/`: `FinanceDataContext.tsx` (one provider, `useFinanceData()`), `db.ts` (IndexedDB keys `current` = pessoal, kept for backward compatibility, and `empresa`), `format.ts` (currency/month helpers and `TONE` colour tokens).
+- Models: `src/personal/` (shape of `dados_dashboard.json`, CSV parser, file detection, invariants) and `src/empresa/` (`MesEmpresa`, `TransacaoEmpresa`, natures receita/operacional/impostos/retirada/financiamento/interno, invariants).
+- Monthly import: **one file per context**, imported in its own card on the Dados page (a file of the other context is refused there):
+  - `financas_pessoal.json` = `{ versao: 1, tipo: "pessoal", meses, operacoes, recorrentes }` from `gerar_financas_pessoal.py`.
+  - `financas_empresa.json` = `{ versao: 1, tipo: "empresa", meses, transacoes, agenda, projecao: {meses, base, regras} }` from `gerar_financas_empresa.py`.
+  - Both generators live outside the repo and refuse to write when invariants fail. The old combined `financas.json` and the loose personal files are still accepted.
+- Views mirror the chat dashboards: Pessoal = `dashboard_pessoal.html` (hero averages over complete months, stacked PT/BR/empresa bars, FIXO/GENERICA rules in `personal/regras.ts`, "Média por categoria"); Empresa = company dashboard (realised KPIs in `empresa/indicadores.ts`, demonstração de resultado with projected months, onde o dinheiro entra e sai, base da projeção, flat list with "ver internos").
+- Company projection rules (in the generator): recurring = median of months with movement (>= 4 months); Viagens never projected; IVA in Feb/May/Sep/Nov; PPC in Jul/Sep/Dec; KCSIT paid twice in December.
+- Company result = receita − operacional − impostos − retirada. Financing (CGD car loan) and internal moves (interest account) are shown apart and never count as revenue. Cash = main account balance + interest account (estimated from internal transfers, anchored on a real statement).
+- **Hard rule: financial data never goes into the repo or the build.** It is imported in the browser and kept in IndexedDB. `.gitignore` blocks the pipeline file names.
+- `VITE_APP_MODE=static` (`src/lib/appMode.ts`): no backend/login, only Pessoal and Empresa — used for the Vercel deploy (production = `main`). PWA files in `public/`.
+- Layout is responsive: sidebar on `md+`, `BottomNav` on mobile. Nav items per context in `components/layout/navItems.ts`.

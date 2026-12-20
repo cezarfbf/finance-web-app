@@ -80,13 +80,14 @@ Auth is stubbed: an `Authorization: Bearer <token>` header is added if
 `localStorage["auth.token"]` is present. Login wiring against
 `finance-identity-service` will be added in a follow-up.
 
-## Personal area & static mode (PWA)
+## Pessoal & Empresa (static mode, PWA)
 
-The **Pessoal** area (`/pessoal`) shows the personal-finance pipeline
-(Revolut + Brazil + company card) from files **imported in the browser**.
-The monthly close produces one bundle, `financas_pessoal.json`
-(`{ versao, gerado_em, meses, operacoes, recorrentes }`); the loose files are
-also accepted:
+Two contexts, switched in the header, with the same sections (Resumo, Mês,
+Agenda, Dados): **Pessoal** (Revolut + Brazil + company card) and **Empresa**
+(Vivid company account: result by nature, categories, cash, fiscal agenda).
+The monthly close produces one file, `financas_pessoal.json / financas_empresa.json`
+(`{ versao: 2, gerado_em, pessoal: {...}, empresa: {...} }`), **imported in the
+browser**. Older personal-only files are still accepted:
 
 - `dados_dashboard.json` — monthly totals per category (source of truth)
 - `operacoes_consolidadas.csv` — operation-level ledger (optional)
